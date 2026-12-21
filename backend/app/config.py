@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     azure_openai_endpoint: str | None = None
     azure_openai_deployment_name: str | None = None
     azure_openai_api_version: str = "2024-02-01"
-    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_model: str = "lightweight-hash"
     hf_token: str | None = None
     chroma_persist_directory: str = "./data/chroma"
     web_search_max_results: int = 5

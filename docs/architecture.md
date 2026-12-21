@@ -20,7 +20,7 @@ The assistant stores each thread's messages in PostgreSQL. Reuse a thread ID to 
 
 ## Knowledge ingestion
 
-The documents API accepts pasted text or `.txt`, `.md`, and text-based `.pdf` uploads. The ingestion pipeline splits content into overlapping chunks and stores each chunk with a document ID and source label in persistent ChromaDB. Embeddings are generated locally using the configured Hugging Face sentence-transformer model.
+The documents API accepts pasted text or `.txt`, `.md`, and text-based `.pdf` uploads. The ingestion pipeline splits content into overlapping chunks and stores each chunk with a document ID and source label in ChromaDB. Embeddings use a lightweight deterministic hash representation so the backend can run in small hosted environments without downloading a large PyTorch model.
 
 ## Local services and privacy
 

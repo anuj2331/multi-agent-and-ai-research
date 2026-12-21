@@ -1,6 +1,6 @@
 # Multi-Agent AI Research & Decision Assistant
 
-A research assistant built with React, TypeScript, Tailwind CSS, FastAPI, LangGraph, LangChain provider integrations, Hugging Face embeddings, ChromaDB, and PostgreSQL.
+A research assistant built with React, TypeScript, Tailwind CSS, FastAPI, LangGraph, LangChain provider integrations, lightweight hosted-compatible embeddings, ChromaDB, and PostgreSQL.
 
 ## What it does
 

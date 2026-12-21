@@ -2,6 +2,7 @@ import pytest
 
 from app.ingestion.chunking import split_text
 from app.ingestion.loaders import load_document
+from app.retrieval.embeddings import LightweightHashEmbeddings
 
 
 def test_text_loader_decodes_utf8_with_bom() -> None:
@@ -41,3 +42,12 @@ def test_pdf_loader_preserves_page_boundaries(monkeypatch) -> None:
     assert "[Page 2]" in text
     assert "AUM 2026" in text
     assert "Growth 25%" in text
+
+
+def test_lightweight_embeddings_are_normalized_and_deterministic() -> None:
+    embeddings = LightweightHashEmbeddings()
+    first = embeddings.embed_query("third year grade point average")
+    second = embeddings.embed_query("third year grade point average")
+    assert first == second
+    assert len(first) == 384
+    assert abs(sum(value * value for value in first) - 1.0) < 0.0001
