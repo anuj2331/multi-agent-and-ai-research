@@ -147,7 +147,7 @@ Exit `psql`:
 In the project-root `.env`, set the matching connection string:
 
 ```text
-DATABASE_URL=postgresql://research:research@localhost:5432/research
+DATABASE_URL=postgresql://<database-user>:<database-password>@<database-host>:5432/<database-name>
 ```
 
 Then restart the backend. If you prefer a different password, set that same password in both the SQL command and `DATABASE_URL`. URL-encode special characters in the password.
