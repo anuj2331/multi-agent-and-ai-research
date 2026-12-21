@@ -5,6 +5,8 @@ from app.tools.web_search import search_web
 
 def test_search_web_uses_automatic_backend_selection(monkeypatch) -> None:
     calls: dict[str, object] = {}
+    monkeypatch.setattr("app.tools.web_search._search_bing_rss", lambda query, max_results: [])
+    monkeypatch.setattr("app.tools.web_search._search_bing_html", lambda query, max_results: [])
 
     class StubDDGS:
         def __init__(self, timeout: int) -> None:
@@ -42,6 +44,8 @@ def test_search_web_uses_automatic_backend_selection(monkeypatch) -> None:
 
 def test_search_web_retries_transient_provider_error(monkeypatch) -> None:
     calls = 0
+    monkeypatch.setattr("app.tools.web_search._search_bing_rss", lambda query, max_results: [])
+    monkeypatch.setattr("app.tools.web_search._search_bing_html", lambda query, max_results: [])
 
     class StubDDGS:
         def __init__(self, timeout: int) -> None:
