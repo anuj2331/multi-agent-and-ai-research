@@ -32,4 +32,3 @@ async def initialize_document_store(settings: Settings) -> None:
 
 def _connect(settings: Settings) -> Connection:
     return Connection.connect(settings.database_url)
-
