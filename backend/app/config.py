@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     @property
     def allowed_origin_regex(self) -> str:
-        return r"https://([a-z0-9-]+\.)*vercel\.app"
+        return r"^https://([a-z0-9-]+\.)*vercel\.app$"
 
     @property
     def chroma_directory(self) -> str:
