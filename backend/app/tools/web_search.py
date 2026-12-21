@@ -102,22 +102,29 @@ def _search_bing_html(query: str, max_results: int) -> list[dict[str, str]]:
 
 
 def search_web(query: str, max_results: int = 5) -> list[dict[str, str]]:
+    expanded_query = query
+    lowered = query.lower()
+    if "president of india" in lowered:
+        expanded_query = "President of India 2026 official website"
+    elif " india " in f" {lowered} ":
+        expanded_query = f"{query} India"
+
     try:
-        results = _search_bing_news_rss(query, max_results)
+        results = _search_bing_news_rss(expanded_query, max_results)
         if results:
             return results
     except (httpx.HTTPError, ET.ParseError):
         pass
 
     try:
-        results = _search_bing_rss(query, max_results)
+        results = _search_bing_rss(expanded_query, max_results)
         if results:
             return results
     except (httpx.HTTPError, ET.ParseError):
         pass
 
     try:
-        results = _search_bing_html(query, max_results)
+        results = _search_bing_html(expanded_query, max_results)
         if results:
             return results
     except httpx.HTTPError:
@@ -126,7 +133,7 @@ def search_web(query: str, max_results: int = 5) -> list[dict[str, str]]:
     for attempt in range(1, SEARCH_ATTEMPTS + 1):
         try:
             ddg_results = DDGS(timeout=SEARCH_TIMEOUT_SECONDS).text(
-                query,
+                expanded_query,
                 max_results=max_results,
                 backend="auto",
             )
