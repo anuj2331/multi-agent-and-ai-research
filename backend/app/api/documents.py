@@ -15,7 +15,11 @@ router = APIRouter(dependencies=[Depends(require_user)])
 
 @router.get("/documents", response_model=list[DocumentSummary])
 async def get_documents(request: Request) -> list[DocumentSummary]:
-    documents = await to_thread(list_documents, request.app.state.vector_store)
+    documents = await to_thread(
+        list_documents,
+        request.app.state.vector_store,
+        request.app.state.settings,
+    )
     return [DocumentSummary(**document) for document in documents]
 
 
@@ -26,6 +30,7 @@ async def add_document(payload: AddTextRequest, request: Request) -> AddDocument
         request.app.state.vector_store,
         payload.text,
         payload.source,
+        request.app.state.settings,
     )
     if chunks_added == 0:
         raise HTTPException(status_code=422, detail="No text chunks were produced from the document.")
@@ -63,6 +68,7 @@ async def upload_document(
         request.app.state.vector_store,
         text,
         document_source,
+        settings,
     )
     if chunks_added == 0:
         raise HTTPException(status_code=422, detail="No text chunks were produced from the document.")
@@ -79,6 +85,7 @@ async def remove_document(document_id: str, request: Request) -> None:
         delete_document,
         request.app.state.vector_store,
         document_id,
+        request.app.state.settings,
     )
     if not removed:
         raise HTTPException(status_code=404, detail="Document was not found.")

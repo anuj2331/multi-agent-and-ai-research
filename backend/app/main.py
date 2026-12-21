@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from asyncio import to_thread
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,8 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import auth, chat, documents, health
 from app.config import get_settings
 from app.database.auth_store import initialize_auth_store
+from app.database.document_store import initialize_document_store
 from app.database.thread_store import initialize_thread_store
 from app.llm import create_chat_model
+from app.ingestion.pipeline import rehydrate_document_store
 from app.research.assistant import ResearchAssistant
 from app.retrieval.vectorstore import create_vector_store
 
@@ -18,7 +21,9 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     await initialize_auth_store(settings)
     await initialize_thread_store(settings)
+    await initialize_document_store(settings)
     vector_store = create_vector_store(settings)
+    await to_thread(rehydrate_document_store, vector_store, settings)
     model = create_chat_model(settings)
     app.state.vector_store = vector_store
     app.state.model = model
