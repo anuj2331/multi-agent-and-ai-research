@@ -76,7 +76,7 @@ remain shared across users; they are not partitioned by account.
    uvicorn app.main:app --reload
    ```
 
-   On first startup, Hugging Face downloads the configured embedding model. The API is at <http://localhost:8000>; interactive API docs are at <http://localhost:8000/docs>.
+   The API uses lightweight deterministic embeddings, so hosted deployments do not need a Hugging Face model download. The API is at <http://localhost:8000>; interactive API docs are at <http://localhost:8000/docs>.
 
 4. In another terminal, install and start the frontend:
 
