@@ -66,3 +66,22 @@ def test_search_web_retries_transient_provider_error(monkeypatch) -> None:
 
     assert calls == 2
     assert results[0]["source"] == "Current result"
+
+
+def test_search_web_prefers_official_source_for_india_president(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "app.tools.web_search._search_bing_news_rss",
+        lambda query, max_results: [
+            {
+                "source": "News source",
+                "content": "Droupadi Murmu attends an official event.",
+                "kind": "web",
+                "url": "https://example.com/news",
+            }
+        ],
+    )
+
+    results = search_web("who is the president of india", max_results=5)
+
+    assert results[0]["source"] == "President of India — Rashtrapati Bhavan"
+    assert results[0]["url"] == "https://www.presidentofindia.gov.in/"
