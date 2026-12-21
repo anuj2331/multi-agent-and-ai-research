@@ -1,0 +1,14 @@
+[
+  {
+    "id": "solar-options",
+    "question": "Which option has the lower upfront cost, and what is its main trade-off?",
+    "documents": [
+      {
+        "source": "Solar option comparison",
+        "text": "Option Cedar costs $8,000 upfront and includes a 6 kWh battery. Its estimated annual grid savings are $1,100. Option Maple costs $5,500 upfront and has no battery. Its estimated annual grid savings are $850. Maple is cheaper to install, but it provides no backup power during an outage and has lower annual savings. These estimates exclude maintenance and financing."
+      }
+    ],
+    "expected_terms": ["Maple", "5,500", "battery", "850"],
+    "minimum_term_coverage": 0.75
+  }
+]
