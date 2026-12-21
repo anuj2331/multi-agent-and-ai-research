@@ -33,6 +33,18 @@ app = FastAPI(
     version="0.3.0",
     lifespan=lifespan,
 )
+
+
+@app.get("/", include_in_schema=False)
+async def root() -> dict[str, str]:
+    return {
+        "status": "ok",
+        "message": "Fieldnotes API is running",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
