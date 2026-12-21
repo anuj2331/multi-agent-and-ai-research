@@ -20,18 +20,16 @@ def ingest_text(vector_store: Chroma, text: str, source: str, settings: Settings
             "INSERT INTO app_documents (id, source, created_at) VALUES (%s, %s, %s)",
             (document_id, source, created_at),
         )
-        chunk_rows = []
         for index, chunk in enumerate(chunks):
             chunk_id = f"{document_id}:{index}"
-            chunk_rows.append((chunk_id, document_id, index, chunk, source, created_at))
-        connection.executemany(
-            """
-            INSERT INTO app_document_chunks
-                (id, document_id, chunk_index, content, source, created_at)
-            VALUES (%s, %s, %s, %s, %s, %s)
-            """,
-            chunk_rows,
-        )
+            connection.execute(
+                """
+                INSERT INTO app_document_chunks
+                    (id, document_id, chunk_index, content, source, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (chunk_id, document_id, index, chunk, source, created_at),
+            )
 
     vector_store.add_texts(
         chunks,
