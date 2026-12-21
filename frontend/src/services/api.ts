@@ -106,7 +106,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${API_PREFIX}${path}`, { ...init, headers });
   } catch {
-    throw new ApiError("Could not reach the API. Check that the backend is running.", 0);
+    throw new ApiError(
+      "Could not reach the API. The backend may be starting or network/CORS access may be blocked.",
+      0,
+    );
   }
 
   if (!response.ok) {

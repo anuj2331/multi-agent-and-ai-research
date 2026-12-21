@@ -32,6 +32,10 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     @property
+    def allowed_origin_regex(self) -> str:
+        return r"https://([a-z0-9-]+\.)*vercel\.app"
+
+    @property
     def chroma_directory(self) -> str:
         path = Path(self.chroma_persist_directory)
         if not path.is_absolute():
