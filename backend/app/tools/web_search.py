@@ -3,6 +3,7 @@ from ddgs.exceptions import DDGSException, RatelimitException
 import html
 import re
 import xml.etree.ElementTree as ET
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 
@@ -10,6 +11,39 @@ import httpx
 SEARCH_TIMEOUT_SECONDS = 15
 SEARCH_ATTEMPTS = 2
 WEB_FALLBACK_TIMEOUT_SECONDS = 8
+
+
+def _resolve_bing_news_url(url: str) -> str:
+    if "bing.com/news/apiclick.aspx" not in url:
+        return url
+    target = parse_qs(urlparse(url).query).get("url")
+    return target[0] if target else url
+
+
+def _search_bing_news_rss(query: str, max_results: int) -> list[dict[str, str]]:
+    response = httpx.get(
+        "https://www.bing.com/news/search",
+        params={"q": query, "format": "rss"},
+        timeout=WEB_FALLBACK_TIMEOUT_SECONDS,
+        headers={"User-Agent": "Mozilla/5.0"},
+    )
+    response.raise_for_status()
+    root = ET.fromstring(response.text)
+    results: list[dict[str, str]] = []
+    for item in root.findall(".//item")[:max_results]:
+        title = item.findtext("title") or ""
+        url = _resolve_bing_news_url(item.findtext("link") or "")
+        description = item.findtext("description") or ""
+        if url:
+            results.append(
+                {
+                    "source": html.unescape(re.sub("<[^>]+>", "", title)).strip(),
+                    "content": html.unescape(re.sub("<[^>]+>", "", description)).strip(),
+                    "kind": "web",
+                    "url": url,
+                }
+            )
+    return [result for result in results if result["content"]]
 
 
 def _search_bing_rss(query: str, max_results: int) -> list[dict[str, str]]:
@@ -68,6 +102,13 @@ def _search_bing_html(query: str, max_results: int) -> list[dict[str, str]]:
 
 
 def search_web(query: str, max_results: int = 5) -> list[dict[str, str]]:
+    try:
+        results = _search_bing_news_rss(query, max_results)
+        if results:
+            return results
+    except (httpx.HTTPError, ET.ParseError):
+        pass
+
     try:
         results = _search_bing_rss(query, max_results)
         if results:
