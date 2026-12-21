@@ -81,12 +81,25 @@ async def general_chat(payload: ChatRequest, request: Request) -> ChatResponse:
                 "Please try again later."
             )
         else:
-            answer = await answer_general_question(
-                request.app.state.model,
-                payload.question,
-                messages,
-                web_sources,
-            )
+            try:
+                answer = await answer_general_question(
+                    request.app.state.model,
+                    payload.question,
+                    messages,
+                    web_sources,
+                )
+            except Exception as model_error:
+                summaries = [
+                    f"- [{source['source']}]({source['url']}): {source['content']}"
+                    if source.get("url")
+                    else f"- [{source['source']}]: {source['content']}"
+                    for source in web_sources[:5]
+                ]
+                answer = (
+                    "I found recent web sources, but the model could not format a final "
+                    "answer reliably. Review the matching sources below:\n\n"
+                    + "\n".join(summaries)
+                )
         messages.append(
             {"role": "assistant", "content": answer, "sources": web_sources}
         )
