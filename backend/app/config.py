@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     database_url: str = ""
     ai_provider: str = "groq"
     groq_api_key: str | None = None
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "openai/gpt-oss-20b"
     cohere_api_key: str | None = None
     cohere_model: str = "command-a"
     azure_openai_api_key: str | None = None
