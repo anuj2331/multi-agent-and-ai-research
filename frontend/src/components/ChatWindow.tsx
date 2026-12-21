@@ -72,6 +72,7 @@ export default function ChatWindow({
 
   useEffect(() => {
     let active = true;
+    let loadingTimeout: number | undefined;
     setMessages([]);
     setError("");
     setLoadingThread(true);
@@ -82,12 +83,26 @@ export default function ChatWindow({
       };
     }
 
+    loadingTimeout = window.setTimeout(() => {
+      if (active) {
+        setLoadingThread(false);
+        setError(
+          "Conversation loading is taking longer than expected. The backend may be starting; you can still send a new message.",
+        );
+      }
+    }, 12_000);
+
     getThread(threadId)
       .then((thread) => {
-        if (active) setMessages(thread.messages);
+        if (active) {
+          window.clearTimeout(loadingTimeout);
+          setMessages(thread.messages);
+          setLoadingThread(false);
+        }
       })
       .catch((requestError: unknown) => {
         if (!active) return;
+        window.clearTimeout(loadingTimeout);
         if (requestError instanceof ApiError && requestError.status === 404) {
           if (localStorage.getItem(storageKey) === threadId) {
             localStorage.removeItem(storageKey);
@@ -99,12 +114,11 @@ export default function ChatWindow({
               : "Could not load this conversation.",
           );
         }
-      })
-      .finally(() => {
-        if (active) setLoadingThread(false);
+        setLoadingThread(false);
       });
     return () => {
       active = false;
+      window.clearTimeout(loadingTimeout);
     };
   }, [storageKey, threadId]);
 
