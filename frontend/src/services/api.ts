@@ -1,4 +1,5 @@
-const API_URL = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const configuredApiUrl = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_URL = import.meta.env.PROD ? "/api" : configuredApiUrl;
 const API_PREFIX =
   !API_URL
     ? "/api"
